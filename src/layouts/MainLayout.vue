@@ -1,81 +1,72 @@
+<script setup lang="ts">
+import { Network } from '@capacitor/network';
+import { ref, type Ref } from 'vue';
+import type { NavItem } from '../models/navItem.js';
+import type { PluginListenerHandle } from '@capacitor/core';
+import { onMounted } from 'vue';
+import { onUnmounted } from 'vue';
+// const leftDrawerOpen = ref(false);
+const isInternetActive: Ref<boolean> = ref(false);
+const networkStatusListener: Ref<PluginListenerHandle | null> = ref(null);
+onMounted(async () => {
+  isInternetActive.value = (await Network.getStatus()).connected;
+  networkStatusListener.value = await Network.addListener('networkStatusChange', (status) => {
+    console.log('NETWORK: ', status.connected);
+    isInternetActive.value = status.connected;
+  });
+});
+
+onUnmounted(async () => {
+  if (networkStatusListener.value) {
+    await networkStatusListener.value.remove();
+  }
+});
+const navItems: NavItem[] = [
+  {
+    label: 'Home',
+    to: '/',
+    icon: 'sym_o_home',
+  },
+  {
+    label: 'Update Units',
+    to: '/UpdateUnits',
+    icon: 'sym_o_gas_meter',
+  },
+  {
+    label: 'Upload Bill',
+    to: '/UploadNewBill',
+    icon: 'sym_o_upload_file',
+  },
+];
+</script>
+
 <template>
-  <q-layout view="lHh Lpr lFf">
-    <q-header elevated>
+  <q-layout view="hHh lpR fFf">
+    <q-header elevated class="q-pt-xl">
       <q-toolbar>
-        <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
-
-        <q-toolbar-title> Quasar App </q-toolbar-title>
-
-        <div>Quasar v{{ $q.version }}</div>
+        <q-toolbar-title>Meter Log</q-toolbar-title>
+        <q-btn flat dense round icon="sym_o_account_circle" aria-label="Menu" to="/authLogin" />
       </q-toolbar>
     </q-header>
-
-    <q-drawer v-model="leftDrawerOpen" show-if-above bordered>
-      <q-list>
-        <q-item-label header> Essential Links </q-item-label>
-
-        <EssentialLink v-for="link in linksList" :key="link.title" v-bind="link" />
-      </q-list>
-    </q-drawer>
-
-    <q-page-container>
+    <q-footer elevated>
+      <q-tabs align="center" switch-indicator narrow-indicator style="height: 5rem">
+        <q-route-tab
+          v-for="item in navItems"
+          :key="item.label"
+          :name="item.label"
+          :icon="item.icon"
+          :to="item.to"
+          ripple
+          exact
+        />
+      </q-tabs>
+    </q-footer>
+    <q-page-container v-if="isInternetActive">
       <router-view />
+    </q-page-container>
+
+    <q-page-container v-else class="row items-center justify-center" style="height: 100dvh">
+      <p class="text-red text-h4 text-bold">No Internet!</p>
     </q-page-container>
   </q-layout>
 </template>
-
-<script setup lang="ts">
-import { ref } from 'vue';
-import EssentialLink, { type EssentialLinkProps } from 'components/EssentialLink.vue';
-
-const linksList: EssentialLinkProps[] = [
-  {
-    title: 'Docs',
-    caption: 'quasar.dev',
-    icon: 'school',
-    link: 'https://quasar.dev',
-  },
-  {
-    title: 'Github',
-    caption: 'github.com/quasarframework',
-    icon: 'code',
-    link: 'https://github.com/quasarframework',
-  },
-  {
-    title: 'Discord Chat Channel',
-    caption: 'chat.quasar.dev',
-    icon: 'chat',
-    link: 'https://chat.quasar.dev',
-  },
-  {
-    title: 'Forum',
-    caption: 'forum.quasar.dev',
-    icon: 'record_voice_over',
-    link: 'https://forum.quasar.dev',
-  },
-  {
-    title: 'Twitter',
-    caption: '@quasarframework',
-    icon: 'rss_feed',
-    link: 'https://twitter.quasar.dev',
-  },
-  {
-    title: 'Facebook',
-    caption: '@QuasarFramework',
-    icon: 'public',
-    link: 'https://facebook.quasar.dev',
-  },
-  {
-    title: 'Quasar Awesome',
-    caption: 'Community Quasar projects',
-    icon: 'favorite',
-    link: 'https://awesome.quasar.dev',
-  },
-];
-
-const leftDrawerOpen = ref(false);
-
-function toggleLeftDrawer() {
-  leftDrawerOpen.value = !leftDrawerOpen.value;
-}
-</script>

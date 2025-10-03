@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">meter-log</string>
+    <string name="title_activity_main">meter-log</string>
+    <string name="package_name">com.meterlog</string>
+    <string name="custom_url_scheme">com.meterlog</string>
+</resources>

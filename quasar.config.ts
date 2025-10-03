@@ -11,7 +11,8 @@ export default defineConfig((/* ctx */) => {
     // app boot file (/src/boot)
     // --> boot files are part of "main.js"
     // https://v2.quasar.dev/quasar-cli-vite/boot-files
-    boot: [],
+    boot: ['pdfShare', 'supabase'],
+    bin: { linuxAndroidStudio: '/home/gurpreet/Development/android-studio/bin/studio.sh' },
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#css
     css: ['app.scss'],
@@ -28,6 +29,7 @@ export default defineConfig((/* ctx */) => {
 
       'roboto-font', // optional, you are not bound to it
       'material-icons', // optional, you are not bound to it
+      'material-symbols-outlined',
     ],
 
     // Full list of options: https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#build
@@ -85,9 +87,20 @@ export default defineConfig((/* ctx */) => {
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#framework
     framework: {
-      config: {},
+      config: {
+        brand: {
+          primary: '#4F46E5', // Indigo
+          secondary: '#F472B6', // Pink
+          accent: '#10B981', // Emerald
+          dark: '#1F2937', // Gray 800
+          positive: '#22C55E', // Green
+          negative: '#EF4444', // Red
+          info: '#3B82F6', // Blue
+          warning: '#FBBF24', // Yellow
+        },
+      },
 
-      // iconSet: 'material-icons', // Quasar icon set
+      iconSet: 'material-symbols-outlined', // Quasar icon set
       // lang: 'en-US', // Quasar language pack
 
       // For special cases outside of where the auto-import strategy can have an impact
